@@ -21,8 +21,10 @@ This project includes a FastAPI backend for exposing agent skills via an API.
 
 ### Start the server
 
+
 ```bash
 uvicorn api.main:app --reload --port 8000
+```
 
 ## Install
 
