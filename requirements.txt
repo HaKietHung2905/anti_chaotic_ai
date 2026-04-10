@@ -1,0 +1,10 @@
+# API
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+
+# AI
+anthropic>=0.25.0
+
+# Already stdlib — no install needed:
+# pathlib, re, sys, asyncio, json, os

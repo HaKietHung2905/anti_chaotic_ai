@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>anti-chaotic-ai</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #fff;
+            --bg2: #f7f7f5;
+            --bg3: #f0efe9;
+            --text: #1a1a1a;
+            --text2: #666;
+            --text3: #999;
+            --border: rgba(0, 0, 0, 0.1);
+            --border2: rgba(0, 0, 0, 0.2);
+            --radius: 8px;
+            --radius-lg: 12px
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg3);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column
+        }
+
+        .app {
+            display: flex;
+            height: 100vh
+        }
+
+        .sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            background: var(--bg);
+            border-right: 0.5px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 16px 0
+        }
+
+        .logo {
+            padding: 0 16px 16px;
+            border-bottom: 0.5px solid var(--border);
+            margin-bottom: 8px
+        }
+
+        .logo-title {
+            font-size: 15px;
+            font-weight: 500
+        }
+
+        .logo-sub {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 2px
+        }
+
+        .nav-section {
+            font-size: 10px;
+            color: var(--text3);
+            padding: 12px 16px 4px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text2);
+            border-left: 2px solid transparent;
+            transition: background 0.1s
+        }
+
+        .nav-item:hover {
+            background: var(--bg2)
+        }
+
+        .nav-item.active {
+            color: var(--text);
+            background: var(--bg2);
+            border-left-color: var(--text);
+            font-weight: 500
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden
+        }
+
+        .topbar {
+            padding: 16px 24px;
+            border-bottom: 0.5px solid var(--border);
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .page-title {
+            font-size: 16px;
+            font-weight: 500
+        }
+
+        .page-sub {
+            font-size: 12px;
+            color: var(--text3);
+            margin-top: 2px
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px
+        }
+
+        .card {
+            background: var(--bg);
+            border: 0.5px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 16px
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: var(--text2)
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px
+        }
+
+        input[type=text],
+        select {
+            height: 36px;
+            padding: 0 12px;
+            font-size: 13px;
+            border: 0.5px solid var(--border2);
+            border-radius: var(--radius);
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+            font-family: inherit
+        }
+
+        input[type=text] {
+            flex: 1
+        }
+
+        input[type=text]:focus,
+        select:focus {
+            border-color: var(--text);
+            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06)
+        }
+
+        .btn {
+            height: 36px;
+            padding: 0 14px;
+            font-size: 13px;
+            border: 0.5px solid var(--border2);
+            border-radius: var(--radius);
+            background: var(--bg);
+            color: var(--text);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.1s;
+            font-family: inherit
+        }
+
+        .btn:hover {
+            background: var(--bg2)
+        }
+
+        .btn:active {
+            transform: scale(0.98)
+        }
+
+        .btn-primary {
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text)
+        }
+
+        .btn-primary:hover {
+            opacity: 0.85
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: var(--radius);
+            font-weight: 500
+        }
+
+        .tag-blue {
+            background: #e6f1fb;
+            color: #0c447c
+        }
+
+        .tag-green {
+            background: #eaf3de;
+            color: #3b6d11
+        }
+
+        .tag-amber {
+            background: #faeeda;
+            color: #854f0b
+        }
+
+        .tag-gray {
+            background: #f1efe8;
+            color: #5f5e5a
+        }
+
+        .tag-purple {
+            background: #eeedfe;
+            color: #3c3489
+        }
+
+        .tag-red {
+            background: #fcebeb;
+            color: #a32d2d
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px
+        }
+
+        .stat-card {
+            background: var(--bg2);
+            border-radius: var(--radius);
+            padding: 12px 16px
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text2);
+            margin-bottom: 4px
+        }
+
+        .stat-val {
+            font-size: 22px;
+            font-weight: 500
+        }
+
+        .paper-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 0.5px solid var(--border)
+        }
+
+        .paper-row:last-child {
+            border-bottom: none
+        }
+
+        .paper-info {
+            flex: 1;
+            min-width: 0
+        }
+
+        .paper-title {
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .paper-meta {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 2px
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .dot-done {
+            background: #639922
+        }
+
+        .dot-wip {
+            background: #ba7517
+        }
+
+        .dot-new {
+            background: #888
+        }
+
+        .terminal {
+            background: #1a1a1a;
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 12px;
+            color: #e0e0e0;
+            min-height: 80px;
+            max-height: 280px;
+            overflow-y: auto;
+            line-height: 1.6
+        }
+
+        .t-cmd {
+            color: #e0e0e0
+        }
+
+        .t-out {
+            color: #9fe1cb
+        }
+
+        .t-err {
+            color: #f09595
+        }
+
+        .t-warn {
+            color: #fac775
+        }
+
+        .t-dim {
+            color: #666
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: var(--bg2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 8px
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--text);
+            border-radius: 2px;
+            transition: width 0.3s
+        }
+
+        .page {
+            display: none
+        }
+
+        .page.active {
+            display: block
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 0.5px solid var(--border);
+            font-size: 13px
+        }
+
+        .file-item:last-child {
+            border-bottom: none
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px 0;
+            color: var(--text3);
+            font-size: 13px
+        }
+
+        .divider {
+            height: 0.5px;
+            background: var(--border);
+            margin: 14px 0
+        }
+
+        .skill-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px
+        }
+
+        .paper-card {
+            background: var(--bg2);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-top: 12px
+        }
+
+        .paper-card-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px
+        }
+
+        .paper-card-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text2);
+            margin-bottom: 4px
+        }
+
+        /* ── reader panel ── */
+        .reader-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 100;
+            align-items: flex-start;
+            justify-content: flex-end
+        }
+
+        .reader-overlay.open {
+            display: flex
+        }
+
+        .reader-panel {
+            width: 680px;
+            max-width: 95vw;
+            height: 100vh;
+            background: var(--bg);
+            border-left: 0.5px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden
+        }
+
+        .reader-header {
+            padding: 16px 20px;
+            border-bottom: 0.5px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0
+        }
+
+        .reader-title {
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 500px
+        }
+
+        .reader-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text2);
+            padding: 4px 8px;
+            border-radius: var(--radius)
+        }
+
+        .reader-close:hover {
+            background: var(--bg2)
+        }
+
+        .reader-toolbar {
+            padding: 10px 20px;
+            border-bottom: 0.5px solid var(--border);
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0
+        }
+
+        .reader-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px
+        }
+
+        /* ── markdown ── */
+        .md h1 {
+            font-size: 20px;
+            font-weight: 500;
+            margin: 0 0 16px
+        }
+
+        .md h2 {
+            font-size: 15px;
+            font-weight: 500;
+            margin: 24px 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 0.5px solid var(--border)
+        }
+
+        .md h3 {
+            font-size: 13px;
+            font-weight: 500;
+            margin: 16px 0 8px
+        }
+
+        .md p {
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--text);
+            margin: 0 0 12px
+        }
+
+        .md blockquote {
+            border-left: 3px solid var(--border2);
+            margin: 0 0 12px;
+            padding: 6px 12px;
+            color: var(--text2);
+            font-size: 12px
+        }
+
+        .md blockquote p {
+            margin: 0;
+            font-size: 12px
+        }
+
+        .md code {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 11px;
+            background: var(--bg2);
+            padding: 1px 5px;
+            border-radius: 4px
+        }
+
+        .md pre {
+            background: var(--bg2);
+            border-radius: var(--radius);
+            padding: 14px;
+            overflow-x: auto;
+            margin: 0 0 12px
+        }
+
+        .md pre code {
+            background: none;
+            padding: 0;
+            font-size: 11px
+        }
+
+        .md table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin: 0 0 12px
+        }
+
+        .md th {
+            background: var(--bg2);
+            padding: 6px 10px;
+            text-align: left;
+            border: 0.5px solid var(--border);
+            font-weight: 500
+        }
+
+        .md td {
+            padding: 6px 10px;
+            border: 0.5px solid var(--border);
+            color: var(--text2)
+        }
+
+        .md ul,
+        .md ol {
+            padding-left: 20px;
+            margin: 0 0 12px
+        }
+
+        .md li {
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 4px
+        }
+
+        .md a {
+            color: var(--text);
+            text-decoration: underline;
+            text-underline-offset: 2px
+        }
+
+        .md hr {
+            border: none;
+            border-top: 0.5px solid var(--border);
+            margin: 20px 0
+        }
+
+        .md .todo-badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: #faeeda;
+            color: #854f0b;
+            font-weight: 500;
+            margin-left: 6px
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-title">anti-chaotic-ai</div>
+                <div class="logo-sub">Agent Skills Manager</div>
+            </div>
+            <div class="nav-section">Papers</div>
+            <div class="nav-item active" onclick="showPage('fetch')">&#x1F4C4; Fetch paper</div>
+            <div class="nav-item" onclick="showPage('notes')">&#x1F4CB; Notes</div>
+            <div class="nav-item" onclick="showPage('autofill')">&#x2728; Auto-fill TODOs</div>
+            <div class="nav-section">Skills</div>
+            <div class="nav-item" onclick="showPage('skills')">&#x1F9E9; Skills</div>
+            <div class="nav-item" onclick="showPage('validate')">&#x2705; Validate</div>
+            <div class="nav-section">Index</div>
+            <div class="nav-item" onclick="showPage('index')">&#x1F4DA; Index generator</div>
+        </div>
+
+        <div class="main">
+            <div class="topbar">
+                <div>
+                    <div class="page-title" id="topbar-title">Fetch paper</div>
+                    <div class="page-sub" id="topbar-sub">Fetch metadata and scaffold a summary from arxiv</div>
+                </div>
+            </div>
+            <div class="content">
+
+                <!-- FETCH -->
+                <div class="page active" id="page-fetch">
+                    <div class="card">
+                        <div class="card-title">Arxiv paper ID or URL</div>
+                        <div class="input-row">
+                            <input type="text" id="fetch-input"
+                                placeholder="e.g. 1706.03762 or https://arxiv.org/abs/2210.03629"
+                                onkeydown="if(event.key==='Enter')runFetch()" />
+                            <button class="btn btn-primary" onclick="runFetch()">Fetch</button>
+                        </div>
+                        <div class="progress-bar" style="margin-top:10px">
+                            <div class="progress-fill" id="fetch-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div id="fetch-result" style="display:none">
+                        <div class="card">
+                            <div class="card-title">Result</div>
+                            <div id="paper-card"></div>
+                            <div class="divider"></div>
+                            <div style="display:flex;gap:8px;justify-content:flex-end">
+                                <button class="btn" onclick="runSummarize()">Save to notes/</button>
+                                <button class="btn btn-primary" onclick="showPage('autofill')">Auto-fill with Claude
+                                    &#x2192;</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Terminal</div>
+                        <div class="terminal" id="fetch-terminal"><span class="t-dim">Ready. Enter an arxiv ID
+                                above.</span></div>
+                    </div>
+                </div>
+
+                <!-- NOTES -->
+                <div class="page" id="page-notes">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total</div>
+                            <div class="stat-val" id="s-total">&#x2014;</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Complete</div>
+                            <div class="stat-val" id="s-done">&#x2014;</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">In progress</div>
+                            <div class="stat-val" id="s-wip">&#x2014;</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                            <div class="card-title" style="margin-bottom:0">notes/</div>
+                            <div style="display:flex;gap:8px">
+                                <select id="notes-sort" onchange="loadNotes()">
+                                    <option value="date">Sort: date</option>
+                                    <option value="title">Sort: title</option>
+                                    <option value="status">Sort: status</option>
+                                </select>
+                                <button class="btn" onclick="loadNotes()">&#x21BB; Refresh</button>
+                            </div>
+                        </div>
+                        <div id="notes-list">
+                            <div class="empty-state">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AUTOFILL -->
+                <div class="page" id="page-autofill">
+                    <div class="two-col">
+                        <div>
+                            <div class="card">
+                                <div class="card-title">Select notes</div>
+                                <div id="autofill-list">
+                                    <div class="empty-state">Loading...</div>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-title">Model</div>
+                                <select style="width:100%" id="af-model">
+                                    <option value="claude-sonnet-4-20250514">claude-sonnet-4 (recommended)</option>
+                                    <option value="claude-opus-4-20250514">claude-opus-4 (best quality)</option>
+                                    <option value="claude-haiku-4-5-20251001">claude-haiku-4.5 (fastest)</option>
+                                </select>
+                                <div style="display:flex;gap:8px;margin-top:10px">
+                                    <button class="btn" onclick="runAutofill(true)">Dry run</button>
+                                    <button class="btn btn-primary" style="flex:1" onclick="runAutofill(false)">Fill
+                                        selected</button>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="af-bar" style="width:0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">Output</div>
+                            <div class="terminal" id="af-terminal" style="min-height:360px"><span class="t-dim">Select
+                                    notes and click Fill.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SKILLS -->
+                <div class="page" id="page-skills">
+                    <div class="skill-grid" id="skill-grid">
+                        <div class="empty-state" style="grid-column:1/-1">Loading...</div>
+                    </div>
+                    <div class="card" style="margin-top:16px">
+                        <div class="card-title">Create new skill</div>
+                        <div class="input-row">
+                            <input type="text" id="skill-input" placeholder="skill-name (lowercase-hyphenated)"
+                                onkeydown="if(event.key==='Enter')createSkill()" />
+                            <button class="btn btn-primary" onclick="createSkill()">Create</button>
+                        </div>
+                        <div class="terminal" id="skill-terminal" style="display:none;margin-top:10px"></div>
+                    </div>
+                </div>
+
+                <!-- VALIDATE -->
+                <div class="page" id="page-validate">
+                    <div class="card">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                            <div class="card-title" style="margin-bottom:0">Validate all skills</div>
+                            <button class="btn btn-primary" onclick="runValidate()">Run</button>
+                        </div>
+                        <div class="terminal" id="val-terminal"><span class="t-dim">Click Run to validate.</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Results</div>
+                        <div id="val-results">
+                            <div class="empty-state">Run validation to see results.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INDEX -->
+                <div class="page" id="page-index">
+                    <div class="two-col">
+                        <div class="card">
+                            <div class="card-title">Options</div>
+                            <div style="margin-bottom:10px">
+                                <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Sort by</div>
+                                <select style="width:100%" id="idx-sort">
+                                    <option value="date">Date (newest first)</option>
+                                    <option value="title">Title (A&#x2013;Z)</option>
+                                    <option value="category">Category</option>
+                                </select>
+                            </div>
+                            <label
+                                style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px">
+                                <input type="checkbox" id="idx-dry"> Dry run (preview only)
+                            </label>
+                            <button class="btn btn-primary" style="width:100%" onclick="runIndex()">Generate
+                                README.md</button>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">Tag cloud</div>
+                            <div id="tag-cloud" class="badge-row">
+                                <div class="empty-state" style="padding:8px 0">Generate index to see tags.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Preview</div>
+                        <div class="terminal" id="idx-terminal" style="min-height:200px"><span class="t-dim">Click
+                                Generate to preview.</span></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Reader panel (must be inside body, outside .app) ── -->
+    <div class="reader-overlay" id="reader-overlay" onclick="closeReader(event)">
+        <div class="reader-panel" onclick="event.stopPropagation()">
+            <div class="reader-header">
+                <div class="reader-title" id="reader-title">Note</div>
+                <button class="reader-close" onclick="closeReader()">&#x2715;</button>
+            </div>
+            <div class="reader-toolbar">
+                <button class="btn" id="reader-copy-btn" onclick="readerCopyRaw()">Copy markdown</button>
+                <button class="btn" id="reader-refill-btn" onclick="readerRefill()">Re-fill with Claude</button>
+                <a id="reader-arxiv-link" class="btn" href="#" target="_blank" style="text-decoration:none">Open arxiv
+                    &#x2197;</a>
+            </div>
+            <div class="reader-body md" id="reader-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const API = '/api';
+        const PAGES = {
+            fetch: ['Fetch paper', 'Fetch metadata and scaffold a summary from arxiv'],
+            notes: ['Notes', 'All summarized papers in notes/'],
+            autofill: ['Auto-fill TODOs', 'Use Claude to fill all TODO sections'],
+            skills: ['Skills', 'Manage agent skills in .agent/skills/'],
+            validate: ['Validate', 'Run validate_all.py on all skills'],
+            index: ['Index generator', 'Generate notes/README.md'],
+        };
+        let _notes = [];
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => {
+                if (n.getAttribute('onclick') === `showPage('${id}')`) n.classList.add('active');
+            });
+            const [title, sub] = PAGES[id];
+            document.getElementById('topbar-title').textContent = title;
+            document.getElementById('topbar-sub').textContent = sub;
+            if (id === 'notes') loadNotes();
+            if (id === 'autofill') loadAutofillList();
+            if (id === 'skills') loadSkills();
+        }
+
+        function tlog(elId, cls, text) {
+            const el = document.getElementById(elId);
+            if (el.querySelector('.t-dim')) el.innerHTML = '';
+            const d = document.createElement('div');
+            d.className = cls; d.textContent = text;
+            el.appendChild(d); el.scrollTop = el.scrollHeight;
+        }
+        function setBar(id, pct) {
+            const el = document.getElementById(id);
+            if (el) el.style.width = pct + '%';
+        }
+
+        /* ── fetch ── */
+        let _lastPaper = null;
+        async function runFetch() {
+            const q = document.getElementById('fetch-input').value.trim();
+            if (!q) return;
+            setBar('fetch-bar', 10);
+            tlog('fetch-terminal', 't-dim', `$ GET /api/papers/fetch?q=${q}`);
+            document.getElementById('fetch-result').style.display = 'none';
+            try {
+                const r = await fetch(`${API}/papers/fetch?q=${encodeURIComponent(q)}`);
+                const data = await r.json();
+                if (!r.ok) { tlog('fetch-terminal', 't-err', '&#x2717; ' + (data.detail || r.status)); setBar('fetch-bar', 0); return; }
+                _lastPaper = data;
+                setBar('fetch-bar', 100);
+                tlog('fetch-terminal', 't-out', `&#x2713; ${data.title}`);
+                tlog('fetch-terminal', 't-out', `  Authors: ${data.authors.slice(0, 3).join(', ')}${data.authors.length > 3 ? ' +' + (data.authors.length - 3) + ' more' : ''}`);
+                tlog('fetch-terminal', 't-out', `  Published: ${data.published} · ${data.categories.join(', ')}`);
+                document.getElementById('paper-card').innerHTML = `
+      <div class="paper-card">
+        <div class="paper-card-title">${data.title}</div>
+        <div class="paper-card-row"><span>arxiv</span><a href="${data.url}" target="_blank" style="color:var(--text2)">${data.arxiv_id}</a></div>
+        <div class="paper-card-row"><span>authors</span><span>${data.authors.slice(0, 3).join(', ')}${data.authors.length > 3 ? ' +' + (data.authors.length - 3) + ' more' : ''}</span></div>
+        <div class="paper-card-row"><span>published</span><span>${data.published}</span></div>
+        <div class="paper-card-row"><span>categories</span><span>${data.categories.join(', ')}</span></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text2);line-height:1.6">${data.abstract.slice(0, 300)}...</div>
+      </div>`;
+                document.getElementById('fetch-result').style.display = 'block';
+            } catch (e) { tlog('fetch-terminal', 't-err', '&#x2717; ' + e.message); setBar('fetch-bar', 0); }
+        }
+
+        async function runSummarize() {
+            if (!_lastPaper) return;
+            tlog('fetch-terminal', 't-dim', '$ POST /api/papers/summarize');
+            try {
+                const r = await fetch(`${API}/papers/summarize`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ arxiv_id: _lastPaper.arxiv_id }) });
+                const data = await r.json();
+                if (data.already_existed) tlog('fetch-terminal', 't-warn', `&#x26A0; Already exists: ${data.path}`);
+                else tlog('fetch-terminal', 't-out', `&#x2713; Saved: ${data.path}`);
+            } catch (e) { tlog('fetch-terminal', 't-err', '&#x2717; ' + e.message); }
+        }
+
+        /* ── notes ── */
+        async function loadNotes() {
+            const sort = document.getElementById('notes-sort')?.value || 'date';
+            try {
+                const r = await fetch(`${API}/notes/?sort=${sort}`);
+                _notes = await r.json();
+                document.getElementById('s-total').textContent = _notes.length;
+                document.getElementById('s-done').textContent = _notes.filter(n => n.complete).length;
+                document.getElementById('s-wip').textContent = _notes.filter(n => !n.complete).length;
+                const list = document.getElementById('notes-list');
+                if (!_notes.length) { list.innerHTML = '<div class="empty-state">No notes yet. Fetch a paper first.</div>'; return; }
+                list.innerHTML = _notes.map(n => {
+                    const safeTitle = n.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    return `
+      <div class="paper-row">
+        <div class="status-dot ${n.complete ? 'dot-done' : n.todo_count < 5 ? 'dot-wip' : 'dot-new'}"></div>
+        <div class="paper-info">
+          <div class="paper-title">${n.title}</div>
+          <div class="paper-meta">${n.arxiv_id} · ${n.published} · ${n.categories}</div>
+          <div class="badge-row">
+            ${n.tags.map(t => `<span class="tag tag-blue">${t}</span>`).join('')}
+            ${n.complete ? '<span class="tag tag-green">complete</span>' : `<span class="tag tag-amber">${n.todo_count} TODOs</span>`}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="btn btn-primary" style="font-size:11px" onclick="openReader('${n.filename}','${safeTitle}','${n.arxiv_url}')">View</button>
+          <button class="btn" style="font-size:11px" onclick="deleteNote('${n.filename}')">Delete</button>
+        </div>
+      </div>`;
+                }).join('');
+            } catch (e) {
+                document.getElementById('notes-list').innerHTML = `<div class="empty-state" style="color:#a32d2d">Error: ${e.message}</div>`;
+            }
+        }
+
+        async function deleteNote(filename) {
+            if (!confirm(`Delete ${filename}?`)) return;
+            await fetch(`${API}/notes/${filename}`, { method: 'DELETE' });
+            loadNotes();
+        }
+
+        /* ── autofill ── */
+        async function loadAutofillList() {
+            if (!_notes.length) { const r = await fetch(`${API}/notes/`); _notes = await r.json(); }
+            const list = document.getElementById('autofill-list');
+            if (!_notes.length) { list.innerHTML = '<div class="empty-state">No notes found.</div>'; return; }
+            list.innerHTML = _notes.map((n, i) => `
+    <div class="file-item">
+      <input type="checkbox" id="af-cb-${i}" ${!n.complete ? 'checked' : ''}>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n.title}</div>
+        <div style="font-size:11px;color:var(--text3)">${n.todo_count} TODOs · ${n.filename}</div>
+      </div>
+    </div>`).join('');
+        }
+
+        async function runAutofill(dryRun) {
+            const filenames = _notes.filter((_, i) => document.getElementById(`af-cb-${i}`)?.checked).map(n => n.filename);
+            if (!filenames.length) return;
+            const model = document.getElementById('af-model').value;
+            document.getElementById('af-terminal').innerHTML = '';
+            setBar('af-bar', 5);
+            tlog('af-terminal', 't-dim', `$ POST /api/notes/autofill/stream${dryRun ? ' --dry-run' : ''}`);
+            const total = filenames.length; let done = 0;
+            try {
+                const resp = await fetch(`${API}/notes/autofill/stream`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filenames, model, dry_run: dryRun }) });
+                const reader = resp.body.getReader(); const dec = new TextDecoder(); let buf = '';
+                while (true) {
+                    const { done: sd, value } = await reader.read(); if (sd) break;
+                    buf += dec.decode(value, { stream: true });
+                    const parts = buf.split('\n\n'); buf = parts.pop() || '';
+                    for (const part of parts) {
+                        const em = part.match(/^event: (.+)$/m); const dm = part.match(/^data: (.+)$/m);
+                        if (!em || !dm) continue;
+                        const evt = em[1]; const data = JSON.parse(dm[1]);
+                        if (evt === 'progress') tlog('af-terminal', 't-dim', `  → ${data.message}`);
+                        if (evt === 'filled') { tlog('af-terminal', 't-out', `  &#x2713; ${data.filename} — filled ${data.filled_count} TODOs`); done++; setBar('af-bar', Math.round(done / total * 90)); }
+                        if (evt === 'skip') tlog('af-terminal', 't-dim', `  &#x2296; ${data.filename} — ${data.message}`);
+                        if (evt === 'warning') tlog('af-terminal', 't-warn', `  &#x26A0; ${data.message}`);
+                        if (evt === 'error') tlog('af-terminal', 't-err', `  &#x2717; ${data.message}`);
+                        if (evt === 'index_done') tlog('af-terminal', 't-out', `  &#x2713; ${data.message}`);
+                        if (evt === 'done') { tlog('af-terminal', 't-out', `\nDone: filled ${data.total_filled} TODOs across ${data.files} files.`); setBar('af-bar', 100); loadNotes(); }
+                    }
+                }
+            } catch (e) { tlog('af-terminal', 't-err', '&#x2717; ' + e.message); }
+        }
+
+        /* ── skills ── */
+        async function loadSkills() {
+            try {
+                const r = await fetch(`${API}/skills/`); const skills = await r.json();
+                const grid = document.getElementById('skill-grid');
+                if (!skills.length) { grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">No skills found.</div>'; return; }
+                grid.innerHTML = skills.map(s => `
+      <div class="card" style="margin-bottom:0">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:13px;font-weight:500">${s.name}</div>
+          <span class="tag ${s.valid ? 'tag-green' : 'tag-amber'}">${s.valid ? 'valid' : s.todo_count + ' TODOs'}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:6px">${s.description.replace(/Triggers?:.*/i, '').trim() || '&#x2014;'}</div>
+        ${s.trigger ? `<div style="font-size:11px;color:var(--text3)">Triggers: ${s.trigger}</div>` : ''}
+        <div class="divider"></div>
+        <div style="display:flex;gap:6px">
+          ${s.has_scripts ? '<span class="tag tag-gray">scripts</span>' : ''}
+          ${s.has_references ? '<span class="tag tag-gray">refs</span>' : ''}
+          ${s.has_assets ? '<span class="tag tag-gray">assets</span>' : ''}
+          <button class="btn" style="font-size:11px;margin-left:auto" onclick="deleteSkill('${s.name}')">Delete</button>
+        </div>
+      </div>`).join('');
+            } catch (e) { document.getElementById('skill-grid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;color:#a32d2d">Error: ${e.message}</div>`; }
+        }
+
+        async function createSkill() {
+            const name = document.getElementById('skill-input').value.trim(); if (!name) return;
+            const t = document.getElementById('skill-terminal'); t.style.display = 'block'; t.innerHTML = '';
+            try {
+                const r = await fetch(`${API}/skills/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+                const data = await r.json();
+                if (!r.ok) { tlog('skill-terminal', 't-err', '&#x2717; ' + data.detail); return; }
+                tlog('skill-terminal', 't-out', `&#x2713; Created: .agent/skills/${data.name}/`);
+                tlog('skill-terminal', 't-dim', `  Edit .agent/skills/${data.name}/SKILL.md`);
+                document.getElementById('skill-input').value = ''; loadSkills();
+            } catch (e) { tlog('skill-terminal', 't-err', '&#x2717; ' + e.message); }
+        }
+
+        async function deleteSkill(name) {
+            if (!confirm(`Delete skill '${name}'?`)) return;
+            await fetch(`${API}/skills/${name}`, { method: 'DELETE' }); loadSkills();
+        }
+
+        /* ── validate ── */
+        async function runValidate() {
+            const t = document.getElementById('val-terminal'); t.innerHTML = '';
+            tlog('val-terminal', 't-dim', '$ GET /api/skills/validate/all');
+            try {
+                const r = await fetch(`${API}/skills/validate/all`); const results = await r.json();
+                results.forEach(res => {
+                    tlog('val-terminal', res.passed ? 't-out' : 't-err', `${res.passed ? '&#x2713;' : '&#x2717;'} ${res.skill}`);
+                    res.errors.forEach(e => tlog('val-terminal', 't-err', `    &#x2717; ${e}`));
+                    res.warnings.forEach(w => tlog('val-terminal', 't-warn', `    &#x26A0; ${w}`));
+                });
+                const passed = results.filter(r => r.passed).length;
+                tlog('val-terminal', 't-dim', `\n${passed}/${results.length} passed`);
+                document.getElementById('val-results').innerHTML = results.map(res => `
+      <div class="paper-row">
+        <div class="status-dot ${res.passed ? 'dot-done' : 'dot-wip'}"></div>
+        <div class="paper-info">
+          <div class="paper-title">${res.skill}</div>
+          <div class="paper-meta">${res.errors.length ? res.errors.join(' · ') : res.warnings.length ? res.warnings.join(' · ') : 'All checks passed'}</div>
+        </div>
+        <span class="tag ${res.passed ? 'tag-green' : 'tag-amber'}">${res.passed ? 'pass' : 'warn'}</span>
+      </div>`).join('');
+            } catch (e) { tlog('val-terminal', 't-err', '&#x2717; ' + e.message); }
+        }
+
+        /* ── index ── */
+        async function runIndex() {
+            const sort = document.getElementById('idx-sort').value;
+            const dry = document.getElementById('idx-dry').checked;
+            document.getElementById('idx-terminal').innerHTML = '';
+            tlog('idx-terminal', 't-dim', `$ POST /api/index/generate?sort=${sort}${dry ? '&dry_run=true' : ''}`);
+            try {
+                const r = await fetch(`${API}/index/generate?sort=${sort}&dry_run=${dry}`, { method: 'POST' });
+                const data = await r.json();
+                tlog('idx-terminal', 't-out', `&#x2713; ${data.total} papers indexed (${data.complete} complete, ${data.in_progress} in progress)`);
+                if (dry) tlog('idx-terminal', 't-warn', '  [dry-run] Not written to disk.');
+                else tlog('idx-terminal', 't-out', `  Saved: ${data.path}`);
+                tlog('idx-terminal', 't-dim', '\nPreview:');
+                tlog('idx-terminal', 't-dim', data.preview.slice(0, 800));
+                const cloud = document.getElementById('tag-cloud');
+                const tags = Object.entries(data.tags);
+                const colors = ['tag-blue', 'tag-purple', 'tag-green', 'tag-amber'];
+                cloud.innerHTML = tags.length ? tags.map(([t, c], i) => `<span class="tag ${colors[i % colors.length]}">${t}${c > 1 ? ' x' + c : ''}</span>`).join('') : '<div class="empty-state" style="padding:4px 0">No tags yet</div>';
+            } catch (e) { tlog('idx-terminal', 't-err', '&#x2717; ' + e.message); }
+        }
+
+        /* ── reader ── */
+        let _readerFilename = '', _readerRaw = '';
+
+        async function openReader(filename, title, arxivUrl) {
+            const overlay = document.getElementById('reader-overlay');
+            const titleEl = document.getElementById('reader-title');
+            const bodyEl = document.getElementById('reader-body');
+            const linkEl = document.getElementById('reader-arxiv-link');
+            if (!overlay || !titleEl || !bodyEl || !linkEl) { console.error('Reader elements missing'); return; }
+            _readerFilename = filename;
+            titleEl.textContent = title;
+            bodyEl.innerHTML = '<div class="empty-state">Loading...</div>';
+            linkEl.href = arxivUrl || '#';
+            overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            try {
+                const r = await fetch(`${API}/notes/${filename}`);
+                const data = await r.json();
+                _readerRaw = data.content;
+                bodyEl.innerHTML = renderMarkdown(data.content);
+            } catch (e) { bodyEl.innerHTML = `<div class="empty-state" style="color:#a32d2d">Error: ${e.message}</div>`; }
+        }
+
+        function closeReader(e) {
+            if (e && e.target !== document.getElementById('reader-overlay')) return;
+            const ov = document.getElementById('reader-overlay');
+            if (ov) ov.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function readerCopyRaw() {
+            navigator.clipboard.writeText(_readerRaw).then(() => {
+                const btn = document.getElementById('reader-copy-btn'); if (!btn) return;
+                const orig = btn.textContent; btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = orig, 1500);
+            });
+        }
+
+        async function readerRefill() {
+            if (!_readerFilename) return;
+            const btn = document.getElementById('reader-refill-btn');
+            btn.textContent = 'Filling...'; btn.disabled = true;
+            try {
+                const resp = await fetch(`${API}/notes/autofill/stream`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filenames: [_readerFilename], model: 'claude-sonnet-4-20250514', dry_run: false }) });
+                const reader = resp.body.getReader(); const dec = new TextDecoder(); let buf = '';
+                while (true) {
+                    const { done, value } = await reader.read(); if (done) break;
+                    buf += dec.decode(value, { stream: true });
+                    const parts = buf.split('\n\n'); buf = parts.pop() || '';
+                    for (const part of parts) {
+                        const em = part.match(/^event: (.+)$/m); const dm = part.match(/^data: (.+)$/m);
+                        if (!em || !dm) continue;
+                        if (em[1] === 'done') {
+                            const r2 = await fetch(`${API}/notes/${_readerFilename}`);
+                            const d = await r2.json(); _readerRaw = d.content;
+                            document.getElementById('reader-body').innerHTML = renderMarkdown(d.content);
+                            loadNotes();
+                        }
+                    }
+                }
+            } catch (e) { alert('Error: ' + e.message); }
+            btn.textContent = 'Re-fill with Claude'; btn.disabled = false;
+        }
+
+        /* ── markdown renderer ── */
+        function renderMarkdown(md) {
+            md = md.replace(/^< !--[\s\S ]*?- ->\n*/m ,'');
+            const lines = md.split('\n');
+            let html = '', inPre = false, inTable = false, inUl = false, inOl = false;
+            const flushList = () => { if (inUl) { html += '</ul>'; inUl = false; } if (inOl) { html += '</ol>'; inOl = false; } };
+            const flushTable = () => { if (inTable) { html += '</tbody></table>'; inTable = false; } };
+            const inline = s => s
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+                .replace(/\bTODO\b/g, 'TODO<span class="todo-badge">unfilled</span>');
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (line.startsWith('```')) { flushList(); flushTable(); if (!inPre) { html += '<pre><code>'; inPre = true; } else { html += '</code></pre>'; inPre = false; } continue; }
+                if (inPre) { html += line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '\n'; continue; }
+                if (/^\|/.test(line)) {
+                    if (!inTable) { html += '<table><thead>'; inTable = 'head'; }
+                    if (/^[\|\s\-:]+$/.test(line)) { html += '</thead><tbody>'; inTable = 'body'; continue; }
+                    const cells = line.split('|').filter((_, i2, a) => i2 > 0 && i2 < a.length - 1);
+                    const tag = inTable === 'head' ? 'th' : 'td';
+                    html += '<tr>' + cells.map(c => `<${tag}>${inline(c.trim())}</${tag}>`).join('') + '</tr>';
+                    continue;
+                }
+                flushTable();
+                if (line.startsWith('# ')) { flushList(); html += `<h1>${inline(line.slice(2))}</h1>`; continue; }
+                if (line.startsWith('## ')) { flushList(); html += `<h2>${inline(line.slice(3))}</h2>`; continue; }
+                if (line.startsWith('### ')) { flushList(); html += `<h3>${inline(line.slice(4))}</h3>`; continue; }
+                if (line.startsWith('> ')) { flushList(); html += `<blockquote><p>${inline(line.slice(2))}</p></blockquote>`; continue; }
+                if (/^-{3,}$/.test(line.trim())) { flushList(); html += '<hr>'; continue; }
+                if (/^[-*] /.test(line)) { if (!inUl) { html += '<ul>'; inUl = true; } html += `<li>${inline(line.slice(2))}</li>`; continue; }
+                if (/^\d+\. /.test(line)) { if (!inOl) { html += '<ol>'; inOl = true; } html += `<li>${inline(line.replace(/^\d+\. /, ''))}</li>`; continue; }
+                flushList();
+                if (line.trim() === '') { html += ''; continue; }
+                html += `<p>${inline(line)}</p>`;
+            }
+            flushList(); flushTable();
+            if (inPre) html += '</code></pre>';
+            return html;
+        }
+
+        showPage('fetch');
+    </script>
+</body>
+
+</html>
