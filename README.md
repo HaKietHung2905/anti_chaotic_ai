@@ -88,40 +88,36 @@ python scripts/validate_all.py
 
 ```
 anti-chaotic-ai/
-├── README.md
-├── CLAUDE.md                          # Bootstrap for Claude Code
-├── .gemini/
-│   └── GEMINI.md                      # Bootstrap for Gemini CLI
+├── api/
+│   ├── __init__.py
+│   ├── main.py                  ← FastAPI app entry point
+│   └── routers/
+│       ├── __init__.py
+│       ├── papers.py            ← /api/papers/*
+│       ├── notes.py             ← /api/notes/*
+│       ├── skills.py            ← /api/skills/*
+│       └── index.py             ← /api/index/*
+├── frontend/
+│   └── src/
+│       └── api.ts               ← Typed API client (TypeScript)
 ├── .agent/
 │   └── skills/
 │       ├── ai-agent-architect/
-│       │   ├── SKILL.md
-│       │   ├── references/
-│       │   │   └── agent-patterns.md
-│       │   └── assets/
-│       │       └── agent-template.py
 │       ├── paper-reader/
-│       │   ├── SKILL.md
-│       │   ├── scripts/
-│       │   │   ├── fetch_paper.py
-│       │   │   └── summarize.py
-│       │   └── assets/
-│       │       └── summary-template.md
+│       │   └── scripts/
+│       │       ├── fetch_paper.py
+│       │       └── summarize.py
 │       ├── paper-implementer/
-│       │   ├── SKILL.md
-│       │   ├── scripts/
-│       │   │   └── scaffold_impl.py
-│       │   └── references/
-│       │       └── impl-checklist.md
 │       └── prompt-engineer/
-│           ├── SKILL.md
-│           ├── references/
-│           │   └── prompt-patterns.md
-│           └── assets/
-│               └── system-prompt-template.md
-├── notes/                             # Auto-generated paper summaries
-└── scripts/
-    ├── new_skill.py
-    └── validate_all.py
+├── scripts/
+│   ├── autofill_note.py
+│   ├── index_notes.py
+│   ├── new_skill.py
+│   └── validate_all.py
+├── notes/                       ← Auto-generated paper summaries
+├── implementations/             ← Paper implementations
+├── CLAUDE.md
+├── .gemini/GEMINI.md
+└── requirements.txt
 ```
 
