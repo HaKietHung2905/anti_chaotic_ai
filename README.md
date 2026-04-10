@@ -15,6 +15,15 @@ Instead of writing one giant `CLAUDE.md` that agents forget halfway through, thi
 | `paper-implementer` | implement paper, reproduce, code from paper | Translate papers into working Python |
 | `prompt-engineer` | prompt, system prompt, few-shot, context window | Design prompts & context strategies |
 
+## 🚀 Run API Server (FastAPI + Uvicorn)
+
+This project includes a FastAPI backend for exposing agent skills via an API.
+
+### Start the server
+
+```bash
+uvicorn api.main:app --reload --port 8000
+
 ## Install
 
 ### Claude Code
@@ -113,3 +122,4 @@ anti-chaotic-ai/
     ├── new_skill.py
     └── validate_all.py
 ```
+
