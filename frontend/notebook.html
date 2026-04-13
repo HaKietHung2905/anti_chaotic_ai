@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Paper Notebook</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --nb-surface: #fff;
+            --nb-surface2: #f8f8fc;
+            --nb-border: #e8e8f0;
+            --nb-text: #1a1a2e;
+            --nb-text2: #5f6368;
+            --nb-text3: #9aa0a6;
+            --nb-accent-bg: #e8f0fe;
+            --nb-accent-dark: #1a73e8;
+            --nb-note-bg: #fef9c3;
+            --nb-note-border: #fde047;
+            --nb-user: #1a73e8;
+            --nb-ai: #f1f3f4;
+            font-family: 'Google Sans', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #1a1a2e;
+            color: var(--nb-text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden
+        }
+
+        .topbar {
+            background: #1e1e2e;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0 20px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+            flex-shrink: 0
+        }
+
+        .topbar-div {
+            width: 1px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.15)
+        }
+
+        .paper-sel {
+            flex: 1;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 0 16px;
+            height: 36px;
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background .15s
+        }
+
+        .paper-sel:hover {
+            background: rgba(255, 255, 255, 0.12)
+        }
+
+        .paper-sel-text {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            opacity: .85
+        }
+
+        .tb-btn {
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: transparent;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background .15s;
+            white-space: nowrap
+        }
+
+        .tb-btn:hover {
+            background: rgba(255, 255, 255, 0.1)
+        }
+
+        .tb-btn.primary {
+            background: #1a73e8;
+            border-color: #1a73e8
+        }
+
+        .tb-btn.primary:hover {
+            background: #1557b0
+        }
+
+        .status-bar {
+            padding: 6px 24px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--nb-border)
+        }
+
+        .status-bar.ok {
+            background: #e8f5e9;
+            color: #2e7d32
+        }
+
+        .status-bar.warn {
+            background: #fff8e1;
+            color: #f57f17
+        }
+
+        .status-bar.err {
+            background: #fce4ec;
+            color: #b71c1c
+        }
+
+        .status-bar.hidden {
+            display: none
+        }
+
+        .api-banner {
+            padding: 8px 24px;
+            background: #fff8e1;
+            border-bottom: 1px solid #ffe082;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            flex-shrink: 0
+        }
+
+        .api-banner input {
+            flex: 1;
+            border: 1px solid #ffd54f;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-family: inherit;
+            outline: none
+        }
+
+        .api-banner button {
+            padding: 5px 14px;
+            border-radius: 8px;
+            border: none;
+            background: #f9a825;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer
+        }
+
+        .api-banner.hidden {
+            display: none
+        }
+
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden
+        }
+
+        .chat-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--nb-surface);
+            border-right: 1px solid var(--nb-border);
+            min-width: 0
+        }
+
+        .chat-header {
+            padding: 14px 24px 12px;
+            border-bottom: 1px solid var(--nb-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0
+        }
+
+        .chat-title {
+            font-size: 14px;
+            font-weight: 600;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .source-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 16px;
+            background: var(--nb-accent-bg);
+            font-size: 11px;
+            color: var(--nb-accent-dark);
+            font-weight: 500;
+            border: 1px solid #c5d8fd;
+            flex-shrink: 0
+        }
+
+        .chat-msgs {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px
+        }
+
+        .chat-msgs::-webkit-scrollbar {
+            width: 6px
+        }
+
+        .chat-msgs::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 3px
+        }
+
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            gap: 20px;
+            text-align: center;
+            padding: 40px
+        }
+
+        .welcome-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--nb-accent-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px
+        }
+
+        .welcome h2 {
+            font-size: 20px;
+            font-weight: 600
+        }
+
+        .welcome p {
+            font-size: 14px;
+            color: var(--nb-text2);
+            max-width: 400px;
+            line-height: 1.6
+        }
+
+        .sugg-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 4px
+        }
+
+        .sugg {
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--nb-border);
+            font-size: 12px;
+            color: var(--nb-text2);
+            cursor: pointer;
+            background: var(--nb-surface2);
+            transition: all .15s
+        }
+
+        .sugg:hover {
+            background: var(--nb-accent-bg);
+            border-color: #c5d8fd;
+            color: var(--nb-accent-dark)
+        }
+
+        .msg {
+            display: flex;
+            gap: 10px;
+            max-width: 680px
+        }
+
+        .msg.user {
+            align-self: flex-end;
+            flex-direction: row-reverse
+        }
+
+        .msg.ai {
+            align-self: flex-start
+        }
+
+        .av {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px
+        }
+
+        .av.u {
+            background: var(--nb-user);
+            color: #fff;
+            font-weight: 600;
+            font-size: 12px
+        }
+
+        .av.a {
+            background: var(--nb-accent-bg);
+            font-size: 16px
+        }
+
+        .bubble {
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 13px;
+            line-height: 1.65;
+            max-width: 560px
+        }
+
+        .msg.user .bubble {
+            background: var(--nb-user);
+            color: #fff;
+            border-bottom-right-radius: 4px
+        }
+
+        .msg.ai .bubble {
+            background: var(--nb-ai);
+            color: var(--nb-text);
+            border-bottom-left-radius: 4px
+        }
+
+        .bact {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity .15s
+        }
+
+        .msg:hover .bact {
+            opacity: 1
+        }
+
+        .bbtn {
+            padding: 3px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--nb-border);
+            background: var(--nb-surface);
+            font-size: 11px;
+            color: var(--nb-text2);
+            cursor: pointer
+        }
+
+        .bbtn:hover {
+            background: var(--nb-surface2)
+        }
+
+        .typing {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 14px 16px
+        }
+
+        .typing span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #bbb;
+            animation: bounce .8s infinite
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: .15s
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: .3s
+        }
+
+        @keyframes bounce {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0)
+            }
+
+            30% {
+                transform: translateY(-5px)
+            }
+        }
+
+        .input-area {
+            padding: 14px 24px 18px;
+            border-top: 1px solid var(--nb-border);
+            flex-shrink: 0
+        }
+
+        .input-wrap {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            background: var(--nb-surface2);
+            border: 1.5px solid var(--nb-border);
+            border-radius: 24px;
+            padding: 10px 14px;
+            transition: border-color .15s
+        }
+
+        .input-wrap:focus-within {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px #e8f0fe
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            resize: none;
+            font-size: 13px;
+            color: var(--nb-text);
+            line-height: 1.5;
+            max-height: 120px;
+            outline: none;
+            font-family: inherit
+        }
+
+        .chat-input::placeholder {
+            color: var(--nb-text3)
+        }
+
+        .send-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #1a73e8;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background .15s
+        }
+
+        .send-btn:hover {
+            background: #1557b0
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: default
+        }
+
+        .hint {
+            font-size: 11px;
+            color: var(--nb-text3);
+            margin-top: 6px;
+            text-align: center
+        }
+
+        .notes-panel {
+            width: 320px;
+            flex-shrink: 0;
+            background: var(--nb-surface2);
+            display: flex;
+            flex-direction: column
+        }
+
+        .notes-hdr {
+            padding: 14px 18px 12px;
+            border-bottom: 1px solid var(--nb-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0
+        }
+
+        .notes-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .notes-cnt {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 10px;
+            background: var(--nb-accent-bg);
+            color: var(--nb-accent-dark)
+        }
+
+        .scope-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #f3e5f5;
+            color: #7b1fa2;
+            font-weight: 500;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .scope-none {
+            background: #f5f5f5;
+            color: #9e9e9e
+        }
+
+        .nadd-btn {
+            height: 28px;
+            padding: 0 12px;
+            border-radius: 20px;
+            border: 1px solid var(--nb-border);
+            background: var(--nb-surface);
+            font-size: 12px;
+            color: var(--nb-text2);
+            cursor: pointer;
+            transition: all .15s
+        }
+
+        .nadd-btn:hover {
+            border-color: #1a73e8;
+            color: #1a73e8
+        }
+
+        .notes-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .notes-list::-webkit-scrollbar {
+            width: 4px
+        }
+
+        .notes-list::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 2px
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 10px 14px 0;
+            flex-shrink: 0
+        }
+
+        .ftab {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 11px;
+            cursor: pointer;
+            border: 1px solid var(--nb-border);
+            background: var(--nb-surface);
+            color: var(--nb-text2);
+            transition: all .15s
+        }
+
+        .ftab.active {
+            background: var(--nb-accent-bg);
+            border-color: #c5d8fd;
+            color: var(--nb-accent-dark);
+            font-weight: 500
+        }
+
+        .note-card {
+            background: var(--nb-note-bg);
+            border: 1px solid var(--nb-note-border);
+            border-radius: 12px;
+            padding: 12px;
+            position: relative;
+            transition: all .15s
+        }
+
+        .note-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transform: translateY(-1px)
+        }
+
+        .note-card.highlight {
+            background: #e8f5e9;
+            border-color: #81c995
+        }
+
+        .note-card.quote {
+            background: #fce4ec;
+            border-color: #f48fb1
+        }
+
+        .note-card-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 5px
+        }
+
+        .note-type-badge {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: #b45309
+        }
+
+        .note-card.highlight .note-type-badge {
+            color: #1b5e20
+        }
+
+        .note-card.quote .note-type-badge {
+            color: #880e4f
+        }
+
+        .note-paper-badge {
+            font-size: 10px;
+            padding: 1px 7px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.06);
+            color: var(--nb-text2);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 140px
+        }
+
+        .note-text {
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--nb-text)
+        }
+
+        .note-meta {
+            font-size: 10px;
+            color: var(--nb-text3);
+            margin-top: 5px
+        }
+
+        .note-del {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity .15s;
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .note-card:hover .note-del {
+            opacity: 1
+        }
+
+        .note-del:hover {
+            background: rgba(0, 0, 0, 0.08)
+        }
+
+        .notes-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 32px 20px;
+            text-align: center;
+            color: var(--nb-text3)
+        }
+
+        .notes-empty-icon {
+            font-size: 32px;
+            opacity: .4
+        }
+
+        .add-form {
+            padding: 12px 14px;
+            border-top: 1px solid var(--nb-border);
+            flex-shrink: 0
+        }
+
+        .add-ta {
+            width: 100%;
+            border: 1.5px solid var(--nb-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            resize: none;
+            background: #fff;
+            color: var(--nb-text);
+            font-family: inherit;
+            outline: none;
+            transition: border-color .15s
+        }
+
+        .add-ta:focus {
+            border-color: #1a73e8
+        }
+
+        .add-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+            align-items: center
+        }
+
+        .ntype-sel {
+            flex: 1;
+            border: 1px solid var(--nb-border);
+            border-radius: 8px;
+            padding: 0 8px;
+            height: 28px;
+            font-size: 11px;
+            background: #fff;
+            color: var(--nb-text2)
+        }
+
+        .anb {
+            height: 28px;
+            padding: 0 12px;
+            border-radius: 14px;
+            font-size: 11px;
+            cursor: pointer;
+            border: 1px solid var(--nb-border);
+            background: #fff;
+            color: var(--nb-text2);
+            transition: all .15s
+        }
+
+        .anb.save {
+            background: #1a73e8;
+            border-color: #1a73e8;
+            color: #fff
+        }
+
+        .anb.save:hover {
+            background: #1557b0
+        }
+
+        .modal-ov {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px)
+        }
+
+        .modal-ov.open {
+            display: flex
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 20px;
+            width: 560px;
+            max-width: 95vw;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3)
+        }
+
+        .modal-hdr {
+            padding: 20px 24px 14px;
+            border-bottom: 1px solid var(--nb-border);
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1
+        }
+
+        .modal-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: var(--nb-surface2);
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .modal-search {
+            padding: 12px 24px;
+            border-bottom: 1px solid var(--nb-border)
+        }
+
+        .modal-search input {
+            width: 100%;
+            border: 1.5px solid var(--nb-border);
+            border-radius: 24px;
+            padding: 8px 16px;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit
+        }
+
+        .modal-search input:focus {
+            border-color: #1a73e8
+        }
+
+        .modal-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 0
+        }
+
+        .mitem {
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: background .1s;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px
+        }
+
+        .mitem:hover {
+            background: var(--nb-surface2)
+        }
+
+        .mitem.sel {
+            background: var(--nb-accent-bg)
+        }
+
+        .mitem-title {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 3px
+        }
+
+        .mitem-meta {
+            font-size: 11px;
+            color: var(--nb-text3)
+        }
+
+        .mtag {
+            background: #e8eaf6;
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 10px;
+            margin-right: 3px
+        }
+
+        .modal-empty {
+            padding: 40px;
+            text-align: center;
+            color: var(--nb-text3);
+            font-size: 13px
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .mm-zbtn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1
+        }
+
+        .mm-zbtn:hover {
+            background: rgba(255, 255, 255, 0.18)
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <div class="topbar-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#8ab4f8" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Paper Notebook
+        </div>
+        <div class="topbar-div"></div>
+        <div class="paper-sel" id="paper-selector" onclick="openPicker()">
+            <span>📄</span>
+            <span class="paper-sel-text" id="sel-text">Select a paper to start chatting...</span>
+            <span style="opacity:.5;font-size:12px">▾</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-shrink:0">
+            <button class="tb-btn" onclick="clearChat()">🗑 Clear chat</button>
+            <button class="tb-btn" onclick="openMindMap()" id="mindmap-btn" disabled>🧠 Mind map</button>
+            <button class="tb-btn primary" onclick="openAddNote()">＋ Add note</button>
+        </div>
+    </div>
+
+    <div class="api-banner hidden" id="api-banner">
+        <span>🔑 Anthropic API key:</span>
+        <input type="password" id="api-input" placeholder="sk-ant-..." onkeydown="if(event.key==='Enter')saveKey()" />
+        <button onclick="saveKey()">Save & continue</button>
+    </div>
+
+    <div class="status-bar hidden" id="status-bar"></div>
+
+    <div class="workspace">
+        <div class="chat-panel">
+            <div class="chat-header">
+                <div class="chat-title" id="chat-title">Chat with your paper</div>
+                <div id="chip-area"></div>
+            </div>
+            <div class="chat-msgs" id="chat-msgs">
+                <div class="welcome" id="welcome">
+                    <div class="welcome-icon">📚</div>
+                    <h2>Start with a paper</h2>
+                    <p>Select a paper from your notes using the bar above, then ask any question.</p>
+                    <div class="sugg-chips" id="sugg-chips"></div>
+                </div>
+            </div>
+            <div class="input-area">
+                <div class="input-wrap">
+                    <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask anything about this paper…"
+                        onkeydown="handleKey(event)" oninput="autoResize(this)" disabled></textarea>
+                    <button class="send-btn" id="send-btn" onclick="send()" disabled>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="hint">Powered by Claude · answers grounded in the selected paper</div>
+            </div>
+        </div>
+
+        <div class="notes-panel">
+            <div class="notes-hdr">
+                <div class="notes-title">📌 Notes <span class="notes-cnt" id="notes-cnt">0</span></div>
+                <button class="nadd-btn" onclick="openAddNote()">＋ Note</button>
+            </div>
+            <div style="padding:8px 14px 0;display:flex;align-items:center;gap:6px;flex-shrink:0">
+                <span style="font-size:11px;color:var(--nb-text3)">Showing:</span>
+                <span class="scope-badge scope-none" id="scope-badge">All papers</span>
+            </div>
+            <div class="filter-tabs">
+                <div class="ftab active" id="ftab-paper" onclick="setFilter('paper')">This paper</div>
+                <div class="ftab" id="ftab-all" onclick="setFilter('all')">All papers</div>
+            </div>
+            <div class="notes-list" id="notes-list"></div>
+            <div class="add-form" id="add-form" style="display:none">
+                <textarea class="add-ta" id="note-ta" rows="3" placeholder="Write a note or highlight…"></textarea>
+                <div class="add-actions">
+                    <select class="ntype-sel" id="note-type">
+                        <option value="note">📝 Note</option>
+                        <option value="highlight">✨ Highlight</option>
+                        <option value="quote">💬 Quote</option>
+                    </select>
+                    <button class="anb" onclick="closeAddNote()">Cancel</button>
+                    <button class="anb save" onclick="saveNote()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- mind map modal -->
+    <div class="modal-ov" id="mm-overlay" onclick="if(event.target===this)closeMindMap()">
+        <div id="mm-modal"
+            style="background:#1a1b26;border-radius:20px;width:96vw;height:92vh;max-width:1200px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,0.6);position:relative">
+            <div
+                style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0">
+                <div>
+                    <div id="mm-title" style="color:#fff;font-size:15px;font-weight:500"></div>
+                    <div id="mm-sub" style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:2px"></div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <button onclick="resetMmView()"
+                        style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;padding:5px 12px;font-size:12px;cursor:pointer">Reset
+                        view</button>
+                    <button onclick="closeMindMap()"
+                        style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:50%;color:#fff;width:30px;height:30px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button>
+                </div>
+            </div>
+            <div id="mm-loading"
+                style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:rgba(255,255,255,0.5)">
+                <div
+                    style="width:40px;height:40px;border:3px solid rgba(255,255,255,0.1);border-top-color:#8ab4f8;border-radius:50%;animation:spin 0.8s linear infinite">
+                </div>
+                <div id="mm-loading-text" style="font-size:13px">Generating mind map…</div>
+            </div>
+            <canvas id="mm-canvas" style="display:none;flex:1;cursor:grab;touch-action:none"></canvas>
+            <div style="position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;gap:6px">
+                <button onclick="mmZoom(0.15)" class="mm-zbtn">+</button>
+                <button onclick="mmZoom(-0.15)" class="mm-zbtn">−</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- picker modal -->
+    <div class="modal-ov" id="modal-ov" onclick="if(event.target===this)closePicker()">
+        <div class="modal">
+            <div class="modal-hdr">
+                <div style="font-size:22px">📚</div>
+                <div class="modal-title">Choose a paper</div>
+                <button class="modal-close" onclick="closePicker()">✕</button>
+            </div>
+            <div class="modal-search">
+                <input type="text" id="modal-q" placeholder="Search title, arxiv ID, or tag…"
+                    oninput="filterList(this.value)" />
+            </div>
+            <div class="modal-list" id="modal-list">
+                <div class="modal-empty">Loading…</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── constants ─────────────────────────────────────────────────────────────────
+        const API = '/api';
+        const STORAGE_KEY = 'nb_notes_v2';
+        const CHATS_KEY = 'nb_chats_v2';   // { [filename]: [{role,content}] }
+        const PAPER_KEY = 'nb_paper_v2';
+        const KEY_KEY = 'nb_apikey';
+
+        // ── state ─────────────────────────────────────────────────────────────────────
+        let allPapers = [];
+        let activePaper = null;
+        let chatHistory = [];        // active paper's messages
+        let allChats = {};        // { [filename]: [{role,content}] }
+        let allNotes = {};        // { [filename]: [{text,type,...}] }
+        let apiKey = '';
+        let isStreaming = false;
+        let noteFilter = 'paper';
+
+        // ── mind map state ────────────────────────────────────────────────────────────
+        let mmTree = null, mmExpanded = {}, mmCanvas, mmCtx;
+        let mmScale = 1, mmOffX = 0, mmOffY = 0;
+        let mmDrag = false, mmDragX = 0, mmDragY = 0;
+        let mmNodes = [];
+        const MM_COL_W = 220, MM_ROW_H = 52;
+        const MM_COLORS = [
+            { bg: 'rgba(138,180,248,0.15)', border: '#8ab4f8' },
+            { bg: 'rgba(129,201,149,0.12)', border: '#81c995' },
+            { bg: 'rgba(253,167,80,0.12)', border: '#fda750' },
+            { bg: 'rgba(207,144,248,0.12)', border: '#cf90f8' },
+        ];
+
+        // ── localStorage ──────────────────────────────────────────────────────────────
+        function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+
+        // ── boot ──────────────────────────────────────────────────────────────────────
+        window.addEventListener('DOMContentLoaded', async () => {
+            apiKey = lsGet(KEY_KEY, '');
+            allNotes = lsGet(STORAGE_KEY, {});
+            allChats = lsGet(CHATS_KEY, {});
+            activePaper = lsGet(PAPER_KEY, null);
+
+            if (!apiKey) showApiBanner();
+            if (activePaper) chatHistory = allChats[activePaper.filename] || [];
+
+            await loadPapers();
+            renderNotes();
+
+            if (activePaper) {
+                setStatus('warn', '⏳ Re-loading paper content…');
+                const content = await fetchContent(activePaper.filename);
+                activePaper.content = content;
+                lsSet(PAPER_KEY, activePaper);
+                applyActivePaper();
+                if (chatHistory.length > 0) { showWelcome(false); renderChat(); scrollChat(); }
+                else showWelcome(true);
+            }
+
+            document.getElementById('chat-input').addEventListener('input', function () {
+                document.getElementById('send-btn').disabled = !this.value.trim() || !activePaper || isStreaming;
+            });
+        });
+
+        // ── api key ───────────────────────────────────────────────────────────────────
+        function showApiBanner() { document.getElementById('api-banner').classList.remove('hidden'); }
+        function saveKey() {
+            const v = document.getElementById('api-input').value.trim();
+            if (!v) return;
+            apiKey = v; lsSet(KEY_KEY, v);
+            document.getElementById('api-banner').classList.add('hidden');
+        }
+
+        // ── papers ────────────────────────────────────────────────────────────────────
+        async function loadPapers() {
+            try { const r = await fetch(`${API}/notes/?sort=date`); if (!r.ok) throw 0; allPapers = await r.json(); }
+            catch (e) { allPapers = []; }
+        }
+        async function fetchContent(filename) {
+            try { const r = await fetch(`${API}/notes/${encodeURIComponent(filename)}`); if (!r.ok) throw 0; const d = await r.json(); return d.content || ''; }
+            catch (e) { return ''; }
+        }
+
+        // ── status ────────────────────────────────────────────────────────────────────
+        function setStatus(type, msg) { const el = document.getElementById('status-bar'); el.className = 'status-bar ' + type; el.textContent = msg; }
+
+        // ── picker ────────────────────────────────────────────────────────────────────
+        function openPicker() {
+            document.getElementById('modal-ov').classList.add('open');
+            document.getElementById('modal-q').value = '';
+            document.getElementById('modal-q').focus();
+            renderModal(allPapers);
+        }
+        function closePicker() { document.getElementById('modal-ov').classList.remove('open'); }
+        function filterList(q) {
+            const lq = q.toLowerCase();
+            renderModal(q ? allPapers.filter(n => n.title.toLowerCase().includes(lq) || (n.arxiv_id || '').includes(lq) || (n.tags || []).some(t => t.includes(lq))) : allPapers);
+        }
+        function renderModal(list) {
+            const el = document.getElementById('modal-list');
+            if (!list.length) { el.innerHTML = '<div class="modal-empty">No papers found in notes/</div>'; return; }
+            el.innerHTML = list.map(n => `
+    <div class="mitem ${activePaper?.filename === n.filename ? 'sel' : ''}" onclick='pick(${esc(n)})'>
+      <div style="font-size:20px;flex-shrink:0;margin-top:2px">📄</div>
+      <div>
+        <div class="mitem-title">${xe(n.title)}</div>
+        <div class="mitem-meta">${xe(n.arxiv_id || '')} · ${xe(n.published || '')} &nbsp;${(n.tags || []).map(t => `<span class="mtag">${xe(t)}</span>`).join('')}</div>
+      </div>
+    </div>`).join('');
+        }
+
+        async function pick(jsonStr) {
+            const note = JSON.parse(jsonStr);
+            closePicker();
+            setStatus('warn', '⏳ Loading paper content…');
+            document.getElementById('sel-text').textContent = note.title;
+            document.getElementById('chat-input').disabled = true;
+            document.getElementById('send-btn').disabled = true;
+            document.getElementById('mindmap-btn').disabled = true;
+
+            const content = await fetchContent(note.filename);
+            activePaper = { ...note, content };
+            lsSet(PAPER_KEY, activePaper);
+
+            if (!content) setStatus('err', `⚠ Could not load content for ${note.filename}`);
+            else setStatus('ok', `✓ Paper loaded · ${content.length.toLocaleString()} chars · ${note.filename}`);
+
+            // restore this paper's chat history
+            chatHistory = allChats[note.filename] || [];
+            renderChat();
+            applyActivePaper();
+            showWelcome(chatHistory.length === 0);
+
+            document.getElementById('chat-input').disabled = false;
+            document.getElementById('send-btn').disabled = false;
+            document.getElementById('mindmap-btn').disabled = false;
+            document.getElementById('chat-input').focus();
+            renderNotes();
+        }
+
+        // ── apply active paper to UI ──────────────────────────────────────────────────
+        function applyActivePaper() {
+            if (!activePaper) return;
+            document.getElementById('sel-text').textContent = activePaper.title;
+            document.getElementById('chat-title').textContent = activePaper.title;
+            document.getElementById('chip-area').innerHTML =
+                `<div class="source-chip">📄 ${xe(activePaper.arxiv_id || activePaper.filename)}</div>`;
+            if (activePaper.content)
+                setStatus('ok', `✓ Paper loaded · ${activePaper.content.length.toLocaleString()} chars · ${activePaper.filename}`);
+            document.getElementById('mindmap-btn').disabled = false;
+            updateScopeBadge();
+        }
+
+        // ── persist chat ──────────────────────────────────────────────────────────────
+        function persistChat() {
+            if (!activePaper) return;
+            allChats[activePaper.filename] = chatHistory;
+            lsSet(CHATS_KEY, allChats);
+        }
+
+        // ── note filter ───────────────────────────────────────────────────────────────
+        function setFilter(f) {
+            noteFilter = f;
+            document.getElementById('ftab-paper').className = 'ftab' + (f === 'paper' ? ' active' : '');
+            document.getElementById('ftab-all').className = 'ftab' + (f === 'all' ? ' active' : '');
+            renderNotes();
+        }
+        function updateScopeBadge() {
+            const el = document.getElementById('scope-badge');
+            if (activePaper) { el.textContent = activePaper.title.slice(0, 28) + (activePaper.title.length > 28 ? '…' : ''); el.className = 'scope-badge'; }
+            else { el.textContent = 'All papers'; el.className = 'scope-badge scope-none'; }
+        }
+
+        // ── notes CRUD ────────────────────────────────────────────────────────────────
+        function openAddNote() { document.getElementById('add-form').style.display = ''; document.getElementById('note-ta').focus(); }
+        function closeAddNote() { document.getElementById('add-form').style.display = 'none'; document.getElementById('note-ta').value = ''; }
+        function saveNote() {
+            const text = document.getElementById('note-ta').value.trim(); if (!text) return;
+            addNote(text, document.getElementById('note-type').value); closeAddNote();
+        }
+        function addNote(text, type = 'note') {
+            const key = activePaper?.filename || '__global__';
+            if (!allNotes[key]) allNotes[key] = [];
+            allNotes[key].push({ text, type, paperTitle: activePaper?.title || '', time: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) });
+            lsSet(STORAGE_KEY, allNotes); renderNotes();
+        }
+        function deleteNote(paperKey, idx) {
+            if (!allNotes[paperKey]) return;
+            allNotes[paperKey].splice(idx, 1);
+            if (!allNotes[paperKey].length) delete allNotes[paperKey];
+            lsSet(STORAGE_KEY, allNotes); renderNotes();
+        }
+        function renderNotes() {
+            updateScopeBadge();
+            let items = [];
+            if (noteFilter === 'paper' && activePaper) {
+                (allNotes[activePaper.filename] || []).forEach((n, i) => items.push({ note: n, paperKey: activePaper.filename, idx: i }));
+            } else {
+                for (const [key, notes] of Object.entries(allNotes)) notes.forEach((n, i) => items.push({ note: n, paperKey: key, idx: i }));
+                items.reverse();
+            }
+            const total = noteFilter === 'paper' && activePaper ? (allNotes[activePaper.filename] || []).length : Object.values(allNotes).reduce((s, a) => s + a.length, 0);
+            document.getElementById('notes-cnt').textContent = total;
+            const list = document.getElementById('notes-list');
+            if (!items.length) {
+                const msg = noteFilter === 'paper' && activePaper ? 'No notes for this paper yet.' : 'No notes yet across any paper.';
+                list.innerHTML = `<div class="notes-empty"><div class="notes-empty-icon">🗒️</div><p style="font-size:13px">${msg}</p></div>`;
+                return;
+            }
+            const icons = { note: '📝', highlight: '✨', quote: '💬' };
+            list.innerHTML = items.map(({ note: n, paperKey, idx }) => {
+                const st = (n.paperTitle || paperKey || '').slice(0, 22) + ((n.paperTitle || '').length > 22 ? '…' : '');
+                return `<div class="note-card ${n.type === 'highlight' ? 'highlight' : n.type === 'quote' ? 'quote' : ''}">
+      <button class="note-del" onclick="deleteNote('${paperKey.replace(/'/g, "\\'")}',${idx})">✕</button>
+      <div class="note-card-top">
+        <span class="note-type-badge">${icons[n.type] || '📝'} ${n.type}</span>
+        ${noteFilter === 'all' ? `<span class="note-paper-badge" title="${xe(n.paperTitle || paperKey)}">${xe(st)}</span>` : ''}
+      </div>
+      <div class="note-text">${xe(n.text)}</div>
+      <div class="note-meta">${xe(n.time)}</div>
+    </div>`;
+            }).join('');
+        }
+
+        // ── welcome ───────────────────────────────────────────────────────────────────
+        function showWelcome(show) {
+            const w = document.getElementById('welcome'); w.style.display = show ? '' : 'none';
+            if (show && activePaper) {
+                const suggs = ['What is the main contribution?', 'Summarize the method', 'What are the key results?', 'What are the limitations?', 'How does this compare to prior work?', 'Explain the architecture'];
+                document.getElementById('sugg-chips').innerHTML = suggs.map(s => `<div class="sugg" onclick="quickAsk('${s.replace(/'/g, "\\'")}')">${s}</div>`).join('');
+            }
+        }
+        function quickAsk(t) { document.getElementById('chat-input').value = t; send(); }
+
+        // ── chat ──────────────────────────────────────────────────────────────────────
+        function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+        function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }
+
+        function buildSystem() {
+            if (!activePaper?.content) return `You are an expert AI research assistant helping with the paper titled "${activePaper?.title || 'unknown'}". The full text is unavailable.`;
+            return `You are an expert AI research assistant. Answer questions strictly based on the paper below.
+
+<paper_title>${activePaper.title}</paper_title>
+<paper_arxiv>${activePaper.arxiv_id || 'N/A'}</paper_arxiv>
+<paper_content>
+${activePaper.content.slice(0, 14000)}
+</paper_content>
+
+Rules: ground every answer in the paper. Cite sections when relevant. If not in the paper, say so. Use markdown (bold, bullets) where helpful.`;
+        }
+
+        async function send() {
+            const inp = document.getElementById('chat-input');
+            const text = inp.value.trim();
+            if (!text || isStreaming || !activePaper) return;
+            if (!apiKey) { showApiBanner(); document.getElementById('api-input').focus(); return; }
+
+            showWelcome(false);
+            inp.value = ''; inp.style.height = 'auto';
+            chatHistory.push({ role: 'user', content: text });
+            renderChat(); scrollChat();
+            const tid = 'ty' + Date.now();
+            appendTyping(tid); scrollChat();
+            isStreaming = true; document.getElementById('send-btn').disabled = true;
+
+            try {
+                const r = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+                    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1500, system: buildSystem(), messages: chatHistory.slice(-12) }),
+                });
+                const data = await r.json(); removeEl(tid);
+                if (!r.ok) appendError(data?.error?.message || 'API error ' + r.status);
+                else {
+                    chatHistory.push({ role: 'assistant', content: data.content?.[0]?.text || '(no response)' });
+                    persistChat(); renderChat(); scrollChat();
+                }
+            } catch (e) { removeEl(tid); appendError(e.message); }
+            isStreaming = false; document.getElementById('send-btn').disabled = false; inp.focus();
+        }
+
+        function renderChat() {
+            const c = document.getElementById('chat-msgs');
+            c.querySelectorAll('.msg,.err-msg').forEach(el => el.remove());
+            chatHistory.forEach((m, i) => {
+                const d = document.createElement('div'); d.className = `msg ${m.role === 'user' ? 'user' : 'ai'}`;
+                const body = m.role === 'assistant' ? renderMd(m.content) : xe(m.content).replace(/\n/g, '<br>');
+                d.innerHTML = `<div class="av ${m.role === 'user' ? 'u' : 'a'}">${m.role === 'user' ? 'U' : '✦'}</div>
+      <div><div class="bubble">${body}</div>
+      ${m.role === 'assistant' ? `<div class="bact"><button class="bbtn" onclick="saveFromChat(${i})">📌 Save note</button><button class="bbtn" onclick="copyMsg(${i})">📋 Copy</button></div>` : ''}
+      </div>`;
+                c.appendChild(d);
+            });
+        }
+        function appendTyping(id) {
+            const c = document.getElementById('chat-msgs'), d = document.createElement('div');
+            d.className = 'msg ai'; d.id = id;
+            d.innerHTML = `<div class="av a">✦</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+            c.appendChild(d);
+        }
+        function appendError(msg) {
+            const c = document.getElementById('chat-msgs'), d = document.createElement('div');
+            d.className = 'err-msg'; d.style.cssText = 'text-align:center;font-size:12px;color:#c62828;padding:10px 16px;background:#fce4ec;border-radius:10px;margin:0 24px';
+            d.textContent = '⚠ ' + msg; c.appendChild(d);
+        }
+        function scrollChat() { document.getElementById('chat-msgs').scrollTop = 9999; }
+        function clearChat() {
+            if (!activePaper) return;
+            chatHistory = []; persistChat(); renderChat(); showWelcome(true);
+        }
+        function saveFromChat(i) { const m = chatHistory[i]; if (!m) return; addNote(m.content.replace(/[#*`>]/g, '').trim().slice(0, 400), 'highlight'); }
+        function copyMsg(i) { navigator.clipboard?.writeText(chatHistory[i]?.content || ''); }
+        function removeEl(id) { document.getElementById(id)?.remove(); }
+
+        // ── mind map ──────────────────────────────────────────────────────────────────
+        async function openMindMap() {
+            if (!activePaper) return;
+            document.getElementById('mm-overlay').classList.add('open');
+            document.getElementById('mm-title').textContent = activePaper.title;
+            document.getElementById('mm-sub').textContent = 'Based on 1 source';
+            document.getElementById('mm-loading').style.display = 'flex';
+            document.getElementById('mm-canvas').style.display = 'none';
+            document.getElementById('mm-loading-text').textContent = 'Generating mind map…';
+
+            const cacheKey = 'mm_' + activePaper.filename;
+            const cached = lsGet(cacheKey, null);
+            if (cached) { renderMindMap(cached); return; }
+            if (!apiKey) { document.getElementById('mm-loading-text').textContent = '⚠ API key required'; return; }
+
+            try {
+                const sys = `You are an expert at analyzing research papers and creating hierarchical mind maps.
+Return ONLY a valid JSON object — no markdown, no explanation.
+Schema: {"label":"root (4-6 words)","children":[{"label":"topic (3-5 words)","children":[{"label":"detail (2-4 words)","children":[]}]}]}
+Rules: Root=core contribution; Level1=4-6 topics; Level2=2-4 key points; Level3=optional sub-details. All labels SHORT (2-6 words). No quotes in labels.`;
+                const user = `Create a mind map for:\nTitle: ${activePaper.title}\nContent:\n${(activePaper.content || '').slice(0, 8000)}`;
+                const r = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+                    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1500, system: sys, messages: [{ role: 'user', content: user }] }),
+                });
+                const data = await r.json(); if (!r.ok) throw new Error(data?.error?.message || 'API error');
+                let raw = data.content[0].text.trim().replace(/^```json\n?/, '').replace(/\n?```$/, '');
+                const tree = JSON.parse(raw); lsSet(cacheKey, tree); renderMindMap(tree);
+            } catch (e) { document.getElementById('mm-loading-text').textContent = '⚠ ' + e.message; }
+        }
+
+        function closeMindMap() { document.getElementById('mm-overlay').classList.remove('open'); }
+
+        function renderMindMap(tree) {
+            mmTree = tree; mmExpanded = { root: true };
+            document.getElementById('mm-loading').style.display = 'none';
+            const canvas = document.getElementById('mm-canvas');
+            canvas.style.display = 'block'; mmCanvas = canvas; mmCtx = canvas.getContext('2d');
+            const modal = document.getElementById('mm-modal');
+            canvas.width = modal.clientWidth; canvas.height = modal.clientHeight - 60;
+            mmOffX = canvas.width * 0.18; mmOffY = canvas.height * 0.5; mmScale = 1;
+            setupMmEvents(); buildAndDraw();
+        }
+        function buildAndDraw() { mmNodes = []; if (mmTree) layoutTree(mmTree, 0, mmOffY, null, 'root'); drawMm(); }
+
+        function layoutTree(node, depth, cy, parentId, id) {
+            const expanded = mmExpanded[id] !== false;
+            const vis = (expanded && node.children?.length) ? node.children : [];
+            const label = node.label || '';
+            const w = Math.max(120, Math.min(200, label.length * 7.5 + 32)), ht = 38;
+            const cHeights = vis.map((c, i) => getSubH(c, depth + 1, id + '_' + i));
+            const totalH = cHeights.reduce((s, h) => s + h, 0) + Math.max(0, vis.length - 1) * 8;
+            const x = depth * MM_COL_W + mmOffX, y = cy - ht / 2;
+            mmNodes.push({ id, label, x, y, w, h: ht, depth, parentId, hasChildren: !!node.children?.length, expanded, raw: node });
+            let childY = cy - totalH / 2;
+            vis.forEach((c, i) => { const cid = id + '_' + i, ch = cHeights[i]; layoutTree(c, depth + 1, childY + ch / 2, id, cid); childY += ch + 8; });
+        }
+        function getSubH(node, depth, id) {
+            const expanded = mmExpanded[id] !== false;
+            const vis = (expanded && node.children?.length) ? node.children : [];
+            if (!vis.length) return MM_ROW_H;
+            const hs = vis.map((c, i) => getSubH(c, depth + 1, id + '_' + i));
+            return Math.max(MM_ROW_H, hs.reduce((s, h) => s + h, 0) + Math.max(0, vis.length - 1) * 8);
+        }
+
+        function drawMm() {
+            const c = mmCtx; c.clearRect(0, 0, mmCanvas.width, mmCanvas.height);
+            c.save(); c.scale(mmScale, mmScale);
+            // edges
+            mmNodes.forEach(n => {
+                if (!n.parentId) return;
+                const p = mmNodes.find(x => x.id === n.parentId); if (!p) return;
+                const x1 = p.x + p.w, y1 = p.y + p.h / 2, x2 = n.x, y2 = n.y + n.h / 2, mx = (x1 + x2) / 2;
+                c.beginPath(); c.moveTo(x1, y1); c.bezierCurveTo(mx, y1, mx, y2, x2, y2);
+                c.strokeStyle = MM_COLORS[Math.min(n.depth, 3)].border + '55'; c.lineWidth = 1.5; c.stroke();
+            });
+            // nodes
+            mmNodes.forEach(n => {
+                const col = MM_COLORS[Math.min(n.depth, 3)];
+                c.beginPath(); rrect(c, n.x, n.y, n.w, n.h, 10);
+                c.fillStyle = col.bg; c.fill();
+                c.strokeStyle = col.border + 'aa'; c.lineWidth = 1.2; c.stroke();
+                c.fillStyle = '#e8eaf6';
+                c.font = `${n.depth === 0 ? 600 : 400} ${n.depth === 0 ? 13 : 12}px system-ui,sans-serif`;
+                c.textAlign = 'left'; c.textBaseline = 'middle';
+                c.fillText(trunc(c, n.label, n.w - (n.hasChildren ? 44 : 24)), n.x + 14, n.y + n.h / 2);
+                if (n.hasChildren) {
+                    const bx = n.x + n.w - 26, by = n.y + n.h / 2;
+                    c.beginPath(); c.arc(bx, by, 9, 0, Math.PI * 2);
+                    c.fillStyle = col.border + '33'; c.fill();
+                    c.strokeStyle = col.border; c.lineWidth = 1.5; c.stroke();
+                    c.beginPath(); c.strokeStyle = col.border; c.lineWidth = 1.5;
+                    if (n.expanded) { c.moveTo(bx - 3, by - 2); c.lineTo(bx, by + 2); c.lineTo(bx + 3, by - 2); }
+                    else { c.moveTo(bx - 2, by - 3); c.lineTo(bx + 2, by); c.lineTo(bx - 2, by + 3); }
+                    c.stroke();
+                }
+            });
+            c.restore();
+        }
+        function rrect(c, x, y, w, h, r) {
+            c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+            c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+            c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+        }
+        function trunc(c, text, maxW) {
+            if (c.measureText(text).width <= maxW) return text;
+            let t = text; while (t.length > 3 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…';
+        }
+        function setupMmEvents() {
+            const cv = mmCanvas;
+            cv.onmousedown = e => {
+                const pt = s2c(e.clientX, e.clientY), hit = hitNode(pt.x, pt.y);
+                if (hit) { if (hit.hasChildren) { mmExpanded[hit.id] = !hit.expanded; buildAndDraw(); } return; }
+                mmDrag = true; mmDragX = e.clientX; mmDragY = e.clientY; cv.style.cursor = 'grabbing';
+            };
+            cv.onmousemove = e => {
+                if (!mmDrag) return;
+                mmOffX += (e.clientX - mmDragX) / mmScale; mmOffY += (e.clientY - mmDragY) / mmScale;
+                mmDragX = e.clientX; mmDragY = e.clientY; buildAndDraw();
+            };
+            cv.onmouseup = () => { mmDrag = false; cv.style.cursor = 'grab'; };
+            cv.onwheel = e => { e.preventDefault(); mmZoom(e.deltaY < 0 ? 0.1 : -0.1); };
+        }
+        function s2c(sx, sy) { const r = mmCanvas.getBoundingClientRect(); return { x: (sx - r.left) / mmScale, y: (sy - r.top) / mmScale }; }
+        function hitNode(x, y) { return mmNodes.find(n => x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h) || null; }
+        function mmZoom(d) { mmScale = Math.max(0.3, Math.min(2.5, mmScale + d)); drawMm(); }
+        function resetMmView() { if (!mmCanvas) return; mmScale = 1; mmOffX = mmCanvas.width * 0.18; mmOffY = mmCanvas.height * 0.5; mmExpanded = { root: true }; buildAndDraw(); }
+
+        // ── helpers ───────────────────────────────────────────────────────────────────
+        function xe(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function esc(obj) { return JSON.stringify(JSON.stringify(obj)); }
+        function renderMd(md) {
+            let t = xe(md);
+            t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            t = t.replace(/\*(.+?)\*/g, '<em>$1</em>');
+            t = t.replace(/`([^`\n]+)`/g, '<code style="background:#f1f3f4;padding:1px 5px;border-radius:4px;font-size:11px;font-family:monospace">$1</code>');
+            t = t.replace(/^### (.+)$/gm, '<div style="font-weight:600;margin:8px 0 3px">$1</div>');
+            t = t.replace(/^## (.+)$/gm, '<div style="font-weight:700;font-size:14px;margin:10px 0 4px">$1</div>');
+            t = t.replace(/^# (.+)$/gm, '<div style="font-weight:700;font-size:15px;margin:10px 0 4px">$1</div>');
+            t = t.replace(/^[-*] (.+)$/gm, '<div style="display:flex;gap:6px;margin:2px 0"><span style="opacity:.4;flex-shrink:0">•</span><span>$1</span></div>');
+            t = t.replace(/^\d+\. (.+)$/gm, '<div style="margin:2px 0;padding-left:4px">$1</div>');
+            t = t.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+            return t;
+        }
+    </script>
+</body>
+
+</html>

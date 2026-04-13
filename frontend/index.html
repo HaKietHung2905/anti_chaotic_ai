@@ -651,6 +651,10 @@
             <div class="nav-item" onclick="showPage('validate')">&#x2705; Validate</div>
             <div class="nav-section">Index</div>
             <div class="nav-item" onclick="showPage('index')">&#x1F4DA; Index generator</div>
+            <div class="nav-section">Notebook</div>
+            <div class="nav-item" onclick="showPage('notebook')">&#x1F4D3; Paper chat</div>
+            <div class="nav-section">Config</div>
+            <div class="nav-item" onclick="showPage('settings')">&#x2699;&#xFE0F;Settings</div>
         </div>
 
         <div class="main">
@@ -830,7 +834,38 @@
                                 Generate to preview.</span></div>
                     </div>
                 </div>
+                <div class="page" id="page-notebook">
+                    <iframe id="notebook-frame" src="notebook.html"
+                        style="width:100%;height:calc(100vh - 56px - 48px);border:none;border-radius:12px"></iframe>
+                </div>
 
+                <div class="page" id="page-settings">
+                    <div class="card">
+                        <div class="card-title">Anthropic API Key</div>
+                        <p style="font-size:12px;color:var(--text2);margin-bottom:12px">
+                            Required for Auto-fill TODOs. Saved to your <code>.env</code> file and
+                            applied to the running server immediately — no restart needed.
+                        </p>
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+                            <span id="key-status" style="font-size:12px;color:var(--text3)">Checking...</span>
+                        </div>
+                        <div class="input-row">
+                            <input type="password" id="settings-key-input" placeholder="sk-ant-..." +
+                                style="font-family:monospace" + onkeydown="if(event.key==='Enter')saveApiKey()" />
+                            <button class="btn btn-primary" onclick="saveApiKey()">Save key</button>
+                        </div>
+                        <div class="terminal" id="settings-terminal" style="margin-top:12px;min-height:48px">
+                            <span class="t-dim">Enter your key above and click Save.</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Server health</div>
+                        <div id="health-info" class="terminal" style="min-height:48px">
+                            <span class="t-dim">Loading...</span>
+                        </div>
+                    </div>
+                    +
+                </div>
             </div>
         </div>
     </div>
@@ -845,8 +880,13 @@
             <div class="reader-toolbar">
                 <button class="btn" id="reader-copy-btn" onclick="readerCopyRaw()">Copy markdown</button>
                 <button class="btn" id="reader-refill-btn" onclick="readerRefill()">Re-fill with Claude</button>
-                <a id="reader-arxiv-link" class="btn" href="#" target="_blank" style="text-decoration:none">Open arxiv
-                    &#x2197;</a>
+                <button class="btn" id="reader-arxiv-btn"
+                    onclick="window.open(document.getElementById('reader-arxiv-link').href,'_blank')"
+                    style="display:inline-flex;align-items:center;gap:5px">
+                    Open arxiv
+                </button>
+                <!-- hidden anchor just to carry the href -->
+                <a id="reader-arxiv-link" href="#" style="display:none"></a>
             </div>
             <div class="reader-body md" id="reader-body"></div>
         </div>
@@ -861,6 +901,8 @@
             skills: ['Skills', 'Manage agent skills in .agent/skills/'],
             validate: ['Validate', 'Run validate_all.py on all skills'],
             index: ['Index generator', 'Generate notes/README.md'],
+            notebook: ['Paper Notebook', 'NotebookLM-style chat and notes for your papers'],
+            settings: ['Settings', 'Configure API keys and server options'],
         };
         let _notes = [];
 
@@ -877,6 +919,12 @@
             if (id === 'notes') loadNotes();
             if (id === 'autofill') loadAutofillList();
             if (id === 'skills') loadSkills();
+            if (id === 'settings') loadSettings();
+            if (id === 'notebook') {
+                // Lazy-load the notebook page into a shadow-dom-isolated container
+                // or just use the iframe above — simpler and zero style conflicts
+            }
+
         }
 
         function tlog(elId, cls, text) {
@@ -1172,9 +1220,62 @@
             btn.textContent = 'Re-fill with Claude'; btn.disabled = false;
         }
 
+
+        async function loadSettings() {
+            // check current key status
+            try {
+                const r = await fetch(`${API}/settings/`);
+                const d = await r.json();
+                const el = document.getElementById('key-status');
+                if (d.api_key_set) {
+                    el.innerHTML = `<span style="color:#3b6d11">✓ Key set</span> <span style="color:var(--text3)">(${d.api_key_preview})</span>`;
+                } else {
+                    el.innerHTML = `<span style="color:#a32d2d">✗ No key set</span>`;
+                }
+            } catch (e) {
+                document.getElementById('key-status').textContent = 'Could not reach server';
+            }
+            // health
+            try {
+                const r = await fetch(`${API}/health`);
+                const d = await r.json();
+                const hi = document.getElementById('health-info');
+                hi.innerHTML = '';
+                Object.entries(d).forEach(([k, v]) => {
+                    const row = document.createElement('div');
+                    row.className = 'terminal';
+                    row.style.cssText = 'background:transparent;padding:2px 0;min-height:0';
+                    row.innerHTML = `<span class="t-dim">${k}:</span> <span class="t-out">${v}</span>`;
+                    hi.appendChild(row);
+                });
+            } catch (e) { }
+        }
+
+        async function saveApiKey() {
+            const key = document.getElementById('settings-key-input').value.trim();
+            if (!key) return;
+            tlog('settings-terminal', 't-dim', '$ POST /api/settings/api-key');
+            try {
+                const r = await fetch(`${API}/settings/api-key`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: key }),
+                });
+                const d = await r.json();
+                if (d.ok) {
+                    tlog('settings-terminal', 't-out', `✓ Key saved (${d.api_key_preview}) — autofill ready`);
+                    document.getElementById('settings-key-input').value = '';
+                    loadSettings();
+                } else {
+                    tlog('settings-terminal', 't-err', '✗ ' + (d.error || 'Failed'));
+                }
+            } catch (e) {
+                tlog('settings-terminal', 't-err', '✗ ' + e.message);
+            }
+        }
         /* ── markdown renderer ── */
         function renderMarkdown(md) {
-            md = md.replace(/^< !--[\s\S ]*?- ->\n*/m ,'');
+            md = md.replace(/^< !--[\s\S ]*?- ->\n*/m, '');
             const lines = md.split('\n');
             let html = '', inPre = false, inTable = false, inUl = false, inOl = false;
             const flushList = () => { if (inUl) { html += '</ul>'; inUl = false; } if (inOl) { html += '</ol>'; inOl = false; } };
